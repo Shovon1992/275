@@ -440,7 +440,7 @@
 			<div class="tr">
 				<h1>Member Register</h1>
 				<span class="tb"
-					><a class="btn g" id="add" href="add-member.html" hidden>+ Add member</a
+					><a class="btn g" id="att" href="attendance.html" hidden>Attendance</a><a class="btn g" id="add" href="add-member.html" hidden>+ Add member</a
 					><button type="button" class="btn" id="adm">Admin</button></span
 				>
 			</div>
@@ -879,6 +879,7 @@
 			function adminUI() {
 				var on = !!cfg;
 				$("add").hidden = !on;
+				$("att").hidden = !on;
 				$("adm").textContent = on ? "Admin \u2713 (log out)" : "Admin";
 			}
 			adminUI();
