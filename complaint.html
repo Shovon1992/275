@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>File a Complaint - BJYM Pandabeswar Mandal 4</title>
+<style>
+:root{--ink:#2b2118;--paper:#fffaf2;--card:#ffffff;--line:#f0d9b8;--green:#138808;--brick:#c2410c;--mute:#7a6a58;--onbtn:#ffffff}
+@media(prefers-color-scheme:dark){:root{--ink:#f5ecdd;--paper:#1b1710;--card:#262017;--line:#4a3d2a;--green:#6fd18a;--brick:#f59e5b;--mute:#b5a58f;--onbtn:#1b1710}}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 "Segoe UI",system-ui,sans-serif}
+main{max-width:720px;margin:auto;padding:20px}h1{margin:0;font:700 26px Georgia,serif}
+.top{background:linear-gradient(90deg,#ff9933,#ff8a1f);color:#2a1500;border-bottom:5px solid #138808}.top .in{max-width:720px;margin:auto;padding:14px 20px;display:flex;gap:14px;align-items:center}
+.top img{height:54px;width:auto}.org{font:700 21px Georgia,serif;line-height:1.2}.sub{font-weight:600;margin-top:2px}a{color:var(--green)}
+label{display:block;margin:14px 0 4px;font-weight:600}input,select,textarea,button{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+textarea{min-height:130px;resize:vertical}button{cursor:pointer;background:var(--brick);color:var(--onbtn);border-color:var(--brick);margin-top:18px;font-weight:600}button.alt{background:var(--card);color:var(--ink);border-color:var(--line);margin-top:8px}
+#res{border:1px solid var(--line);border-radius:8px;background:var(--card);margin-top:4px}#res div{padding:9px 12px;cursor:pointer;border-bottom:1px solid var(--line)}#res div:last-child{border:0}#res div:hover{background:var(--paper)}
+#who{display:none;margin-top:10px;padding:12px 14px;border-left:4px solid var(--brick);background:var(--card)}#who b{font-size:18px}
+#msg{margin-top:14px;font-weight:600}.ok{color:var(--green)}.no{color:var(--brick)}details{margin-top:26px}summary{cursor:pointer;color:var(--mute)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.past{margin-top:20px;font-size:15px}.past p{margin:6px 0;padding:8px 12px;background:var(--card);border:1px solid var(--line);border-radius:8px}
+@media(max-width:560px){.row{grid-template-columns:1fr}}
+html{-webkit-text-size-adjust:100%}
+@media(max-width:560px){.top .in{padding:10px 14px;gap:10px}.top img{height:42px}.org{font-size:17px}.sub{font-size:14px}main{padding:14px}h1{font-size:22px}input,select,button,.btn{min-height:44px}}
+</style></head><body>
+<header class="top"><div class="in"><img src="logo.png" alt="" onerror="this.style.display='none'"><div><div class="org">Bharatiya Janata Yuva Morcha</div><div class="sub">Pandabeswar Mandal 4</div></div></div></header>
+<main>
+<h1>File a Complaint</h1><p><a href="members.html">&larr; Back to member list</a></p>
+<label for="s">Member</label><input id="s" placeholder="Type a name or mobile to search" autocomplete="off"><div id="res" hidden></div>
+<div id="who"></div>
+<div class="row"><div><label for="cat">Category</label><select id="cat"><option>Misbehaviour</option><option>Misuse of position</option><option>Not available / no work done</option><option>Dispute</option><option>Other</option></select></div>
+<div><label for="dt">Date</label><input type="date" id="dt"></div></div>
+<label for="txt">Complaint details</label><textarea id="txt" placeholder="Describe what happened"></textarea>
+<button id="save">Submit complaint</button><button class="alt" id="dl">Download complaints.csv (this browser's copy)</button>
+<div id="msg"></div><div class="past" id="past"></div>
+<details id="gbox"><summary>Save to GitHub repo (set up once)</summary>
+<label for="gr">Repo (owner/name)</label><input id="gr" autocomplete="off"><label for="gb">Branch</label><input id="gb" placeholder="main" autocomplete="off">
+<label for="gd">Folder in repo (empty = root)</label><input id="gd" autocomplete="off"><label for="gt">Token (Contents: read and write; stored in this browser only)</label><input id="gt" type="password" autocomplete="off">
+<button class="alt" id="gs">Save settings</button></details>
+</main>
+<script>
+var $=function(i){return document.getElementById(i)},M=[],cur=null,H="id,date,name,mobile,booth,village,category,complaint,status",cfg=null;
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function q(x){x=String(x==null?"":x);if(/^[=+\-@]/.test(x))x="'"+x;return /[",\n\r]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x}
+function parseCSV(t){t=t.replace(/^\uFEFF/,"");var r=[],row=[],f="",k=false,i,c;for(i=0;i<t.length;i++){c=t[i];if(k){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else k=false}else f+=c}else if(c=='"')k=true;else if(c==","){row.push(f);f=""}else if(c=="\n"||c=="\r"){if(c=="\r"&&t[i+1]=="\n")i++;row.push(f);f="";if(row.some(function(x){return x.trim()}))r.push(row);row=[]}else f+=c}row.push(f);if(row.some(function(x){return x.trim()}))r.push(row);return r}
+function col(h,re){for(var i=0;i<h.length;i++)if(re.test(h[i])&&!/father|husband|पिता/.test(h[i]))return i;return -1}
+function build(t){var r=parseCSV(t),h=r[0].map(function(x){return x.trim().toLowerCase()}),n=col(h,/name|नाम/),m=col(h,/mobile|phone|contact|मोबाइल/),b=col(h,/booth|part|बूथ/),v=col(h,/village|gram|गांव|गाँव|area/),d=col(h,/designation|position|पद|^post$/);
+ if(n<0){n=0;m=1;b=2;v=3;d=4}else r.shift();M=r.map(function(x){return{n:(x[n]||"").trim(),m:(x[m]||"").trim(),b:(x[b]||"").trim(),v:(x[v]||"").trim(),d:d<0?"":(x[d]||"").trim()}}).filter(function(x){return x.n});
+ var p=new URLSearchParams(location.search).get("m");if(p){var f=M.filter(function(x){return x.n+"|"+x.m===p})[0];if(f)choose(f)}}
+function choose(x){cur=x;$("res").hidden=true;$("s").value="";$("who").style.display="block";
+ $("who").innerHTML="<b>"+esc(x.n)+"</b>"+(x.d?" ("+esc(x.d)+")":"")+"<br>Mobile: "+esc(x.m||"-")+" &middot; Booth: "+esc(x.b||"-")+" &middot; Village: "+esc(x.v||"-");past()}
+$("s").oninput=function(){var v=this.value.toLowerCase().trim(),r=$("res");if(!v){r.hidden=true;return}
+ var f=M.filter(function(x){return(x.n+" "+x.d+" "+x.m+" "+x.v).toLowerCase().indexOf(v)>=0}).slice(0,8);r.innerHTML="";r.hidden=!f.length;
+ f.forEach(function(x){var d=document.createElement("div");d.textContent=x.n+" - "+(x.m||"no mobile")+" - "+(x.v||"");d.onclick=function(){choose(x)};r.appendChild(d)})};
+function b64dec(b){var s=atob(b.replace(/\s/g,"")),u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return new TextDecoder().decode(u)}
+function b64enc(t){var u=new TextEncoder().encode(t),o="";for(var i=0;i<u.length;i+=8192)o+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(o)}
+function url(n){var d=(cfg.dir||"").replace(/^\/+|\/+$/g,"");return"https://api.github.com/repos/"+cfg.repo+"/contents/"+(d?d+"/":"")+n}
+function hd(){return{Authorization:"Bearer "+cfg.token,Accept:"application/vnd.github+json"}}
+function ghGet(n){return fetch(url(n)+"?ref="+(cfg.branch||"main")+"&t="+Date.now(),{headers:hd(),cache:"no-store"}).then(function(r){if(r.status===404)return null;if(!r.ok)throw new Error("GitHub "+r.status);return r.json()})}
+function readRepo0(n){if(cfg&&!LOCAL)return ghGet(n).then(function(j){if(!j)throw 0;return b64dec(j.content)});return fetch(n,{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.text()})}
+function ghCommit(row,retried){return ghGet("complaints.csv").then(function(j){var t=j?b64dec(j.content):H;if(t.slice(-1)!=="\n")t+="\n";t+=row+"\n";
+ var b={message:"Add complaint",content:b64enc(t),branch:cfg.branch||"main"};if(j)b.sha=j.sha;var h=hd();h["Content-Type"]="application/json";
+ return fetch(url("complaints.csv"),{method:"PUT",headers:h,body:JSON.stringify(b)}).then(function(r){
+  if((r.status===409||r.status===422)&&!retried)return ghCommit(row,true);
+  if(!r.ok)return r.text().then(function(x){var m="";try{m=JSON.parse(x).message}catch(e){}throw new Error("GitHub "+r.status+(m?": "+m:""))});return t})})}
+var LOCAL=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+function putLocal(name,text){return fetch(name,{method:"PUT",body:text}).then(function(r){if(!r.ok)throw new Error("local server "+r.status+" - start the pages with server.py")})}
+function commit(row){if(!LOCAL)return ghCommit(row);return fetch("complaints.csv",{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){t=t||H;if(t.slice(-1)!=="\n")t+="\n";return putLocal("complaints.csv",t+row+"\n")})}
+function backup(row){var a=JSON.parse(localStorage.getItem("vb_cq")||"[]");a.push(row);localStorage.setItem("vb_cq",JSON.stringify(a))}
+function msg(t,c){$("msg").textContent=t;$("msg").className=c||""}
+$("save").onclick=function(){var t=$("txt").value.trim();if(!cur){msg("Choose a member first.","no");return}if(!t){msg("Write the complaint details.","no");return}
+ var row=[Date.now().toString(36),$("dt").value,cur.n,cur.m,cur.b,cur.v,$("cat").value,t,"Open"].map(q).join(","),b=this;b.disabled=true;msg("Saving...");
+ backup(row);var p=(cfg||LOCAL)?commit(row):Promise.reject(new Error("GitHub not set up"));
+ p.then(function(){localStorage.setItem("vb_cq","[]");$("txt").value="";msg("Complaint saved to complaints.csv.","ok");past()},
+  function(e){msg("Not saved to GitHub ("+e.message+"). Kept in this browser; use Download to get it.","no")}).then(function(){b.disabled=false})};
+$("dl").onclick=function(){var a=JSON.parse(localStorage.getItem("vb_cq")||"[]");if(!a.length){msg("Nothing waiting in this browser.","no");return}
+ var l=document.createElement("a");l.href=URL.createObjectURL(new Blob(["\uFEFF"+H+"\n"+a.join("\n")+"\n"],{type:"text/csv"}));l.download="complaints.csv";l.click()};
+function past(){var el=$("past");el.innerHTML="";if(!cur)return;readRepo("complaints.csv").then(function(t){var r=parseCSV(t).slice(1).filter(function(x){return(x[2]||"").trim().toLowerCase()===cur.n.toLowerCase()&&(x[3]||"").trim()===cur.m});
+ if(r.length)el.innerHTML="<b>Earlier complaints ("+r.length+")</b>"+r.map(function(x){return"<p>"+esc(x[1])+" - "+esc(x[6])+" ("+esc(x[8])+")<br>"+esc(x[7])+"</p>"}).join("")}).catch(function(){})}
+$("gs").onclick=function(){var r=$("gr").value.trim().replace(/^https?:\/\/github\.com\//,"").replace(/\.git$/,"").replace(/\/+$/,""),t=$("gt").value.trim()||(cfg&&cfg.token)||"";
+ if(!/^[\w.-]+\/[\w.-]+$/.test(r)||!t){msg("Enter repo as owner/name and a token.","no");return}
+ cfg={repo:r,branch:$("gb").value.trim()||"main",dir:$("gd").value.trim(),token:t};localStorage.setItem("vb_gh",JSON.stringify(cfg));$("gt").value="";msg("Settings saved.","ok")};
+try{cfg=JSON.parse(localStorage.getItem("vb_gh")||"null");if(cfg&&!(cfg.repo&&cfg.token))cfg=null}catch(e){cfg=null}
+if(cfg){$("gr").value=cfg.repo;$("gb").value=cfg.branch||"";$("gd").value=cfg.dir||""}else if(!LOCAL)$("gbox").open=true;
+if(LOCAL)$("gbox").style.display="none";
+$("dt").value=new Date().toISOString().slice(0,10);
+readRepo("members.csv").then(build).catch(function(e){msg("Could not load members.csv"+(e&&e.message?" ("+e.message+")":"")+"."+(location.protocol==="file:"?" Open the page from your GitHub Pages link, not by double-clicking the file.":""),"no")});
+function readRepo(name){return readRepo0(name).catch(function(){return fetch(name,{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error(name+" "+r.status);return r.text()})})}
+</script></body></html>
