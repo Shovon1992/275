@@ -3,7 +3,7 @@
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width,initial-scale=1" />
-		<title>Member Register - BJYM Pandabeswar Mandal 4</title>
+		<title>BJYM Pandabeswar Mandal 4</title>
 		<style>
 			:root {
 				--ink: #2b2118;
@@ -456,8 +456,8 @@
 			<div id="vsum"></div>
 			<div class="bar">
 				<input
-					id="q"
-					placeholder="Search name, designation, mobile, booth or village"
+					id="serch"
+					placeholder="Search name, designation, mobile, booth or village" type="text"
 					autocomplete="off" />
 				<select id="booth">
 					<option value="">All booths</option></select
@@ -708,7 +708,7 @@
 			}
 			function filter() {
 				refreshBooths();
-				var q = $("q").value.toLowerCase().trim(),
+				var q = $("serch").value.toLowerCase().trim(),
 					b = $("booth").value,
 					v = $("village").value,
 					ml = $("mandal").value;
@@ -1198,7 +1198,7 @@
 					});
 			};
 
-			$("q").oninput = $("booth").onchange = $("village").onchange = $("mandal").onchange = filter;
+			$("serch").oninput = $("booth").onchange = $("village").onchange = $("mandal").onchange = filter;
 			$("more").onclick = more;
 			readRepo("members.csv")
 				.then(build)
