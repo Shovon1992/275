@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Add Member - BJYM Pandabeswar Mandal 4</title>
+<style>
+:root{--ink:#2b2118;--paper:#fffaf2;--card:#ffffff;--line:#f0d9b8;--green:#138808;--brick:#c2410c;--mute:#7a6a58;--onbtn:#ffffff}
+@media(prefers-color-scheme:dark){:root{--ink:#f5ecdd;--paper:#1b1710;--card:#262017;--line:#4a3d2a;--green:#6fd18a;--brick:#f59e5b;--mute:#b5a58f;--onbtn:#1b1710}}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 "Segoe UI",system-ui,sans-serif}
+.top{background:linear-gradient(90deg,#ff9933,#ff8a1f);color:#2a1500;border-bottom:5px solid #138808}.top .in{max-width:720px;margin:auto;padding:14px 20px;display:flex;gap:14px;align-items:center}
+.top img{height:54px;width:auto}.org{font:700 21px Georgia,serif;line-height:1.2}.sub{font-weight:600;margin-top:2px}
+main{max-width:720px;margin:auto;padding:20px}h1{margin:0;font:700 26px Georgia,serif}a{color:var(--green)}
+label{display:block;margin:14px 0 4px;font-weight:600}input,select,button{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+button{cursor:pointer;background:var(--green);color:var(--onbtn);border-color:var(--green);margin-top:18px;font-weight:600}button.alt{background:var(--card);color:var(--ink);border-color:var(--line);margin-top:8px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:560px){.row{grid-template-columns:1fr}}
+.chk{display:flex;align-items:center;gap:10px;margin:18px 0 0;font-weight:600;cursor:pointer}.chk input{width:22px;height:22px;min-height:0;padding:0;accent-color:#138808}
+#msg{margin-top:14px;font-weight:600}.ok{color:var(--green)}.no{color:var(--brick)}details{margin-top:26px}summary{cursor:pointer;color:var(--mute)}
+html{-webkit-text-size-adjust:100%}
+@media(max-width:560px){.top .in{padding:10px 14px;gap:10px}.top img{height:42px}.org{font-size:17px}.sub{font-size:14px}main{padding:14px}h1{font-size:22px}input,select,button,.btn{min-height:44px}}
+</style></head><body>
+<header class="top"><div class="in"><img src="logo.png" alt="" onerror="this.style.display='none'"><div><div class="org">Bharatiya Janata Yuva Morcha</div><div class="sub">Pandabeswar Mandal 4</div></div></div></header>
+<main>
+<h1>Add Member</h1><p><a href="members.html">&larr; Back to member list</a></p>
+<label for="n">Name</label><input id="n" autocomplete="off">
+<label for="d">Designation</label><select id="d"></select><input id="dn" placeholder="Type the new designation" autocomplete="off" hidden style="margin-top:8px">
+<label for="m">Mobile</label><input id="m" type="tel" inputmode="numeric" placeholder="10 digits" autocomplete="off">
+<label for="mn">Mandal</label><select id="mn"><option value="">Select...</option><option value="1">Mandal 1</option><option value="2">Mandal 2</option><option value="3">Mandal 3</option><option value="4">Mandal 4</option></select>
+<div class="row"><div><label for="b">Booth</label><input id="b" list="bl" autocomplete="off"><datalist id="bl"></datalist></div>
+<div><label for="v">Village</label><select id="v"></select><input id="vn" placeholder="Type the new village" autocomplete="off" hidden style="margin-top:8px"></div></div>
+<label class="chk"><input type="checkbox" id="c"> Core Committee Member</label>
+<button id="save">Add member</button>
+<div id="msg"></div>
+<details id="gbox"><summary>Save to GitHub repo (set up once)</summary>
+<label for="gr">Repo (owner/name)</label><input id="gr" autocomplete="off"><label for="gb">Branch</label><input id="gb" placeholder="main" autocomplete="off">
+<label for="gd">Folder in repo (empty = root)</label><input id="gd" autocomplete="off"><label for="gt">Token (Contents: read and write; stored in this browser only)</label><input id="gt" type="password" autocomplete="off">
+<button class="alt" id="gs">Save settings</button></details>
+</main>
+<script>
+var $=function(i){return document.getElementById(i)},cfg=null;
+function q(x){x=String(x==null?"":x);if(/^[=+\-@]/.test(x))x="'"+x;return /[",\n\r]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x}
+function parseCSV(t){t=t.replace(/^\uFEFF/,"");var r=[],row=[],f="",k=false,i,c;for(i=0;i<t.length;i++){c=t[i];if(k){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else k=false}else f+=c}else if(c=='"')k=true;else if(c==","){row.push(f);f=""}else if(c=="\n"||c=="\r"){if(c=="\r"&&t[i+1]=="\n")i++;row.push(f);f="";if(row.some(function(x){return x.trim()}))r.push(row);row=[]}else f+=c}row.push(f);if(row.some(function(x){return x.trim()}))r.push(row);return r}
+function kind(h){h=h.trim().toLowerCase();if(/father|husband|पिता/.test(h))return"";if(/designation|position|पद|^post$/.test(h))return"d";if(/mandal|mondal|मंडल/.test(h))return"l";if(/core|committee|समिति/.test(h))return"c";if(/mobile|phone|contact|मोबाइल/.test(h))return"m";if(/booth|part|बूथ/.test(h))return"b";if(/village|gram|गांव|गाँव|area/.test(h))return"v";if(/name|नाम/.test(h))return"n";return""}
+function layout(rows){var K=rows.length?rows[0].map(kind):[];if(K.indexOf("n")>=0){var u={};K=K.map(function(k){if(k&&!u[k]){u[k]=1;return k}return""});return{K:K,skip:1}}return{K:["n","m","b","v","d","c","l"],skip:0}}
+function b64dec(b){var s=atob(b.replace(/\s/g,"")),u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return new TextDecoder().decode(u)}
+function b64enc(t){var u=new TextEncoder().encode(t),o="";for(var i=0;i<u.length;i+=8192)o+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(o)}
+function url(n){var d=(cfg.dir||"").replace(/^\/+|\/+$/g,"");return"https://api.github.com/repos/"+cfg.repo+"/contents/"+(d?d+"/":"")+n}
+function hd(){return{Authorization:"Bearer "+cfg.token,Accept:"application/vnd.github+json"}}
+function ghGet(n){return fetch(url(n)+"?ref="+(cfg.branch||"main")+"&t="+Date.now(),{headers:hd(),cache:"no-store"}).then(function(r){if(r.status===404)return null;if(!r.ok)throw new Error("GitHub "+r.status);return r.json()})}
+function readRepo0(n){if(cfg&&!LOCAL)return ghGet(n).then(function(j){if(!j)throw 0;return b64dec(j.content)});return fetch(n,{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.text()})}
+function msg(t,c){$("msg").textContent=t;$("msg").className=c||""}
+function addRow(t,v){var rows=t?parseCSV(t):[],L=layout(rows),line;
+ var ix=function(k){return L.K.indexOf(k)};
+ var dup=rows.slice(L.skip).some(function(r){return(r[ix("n")]||"").trim().toLowerCase()===v.n.toLowerCase()&&(r[ix("m")]||"").replace(/\D/g,"").slice(-10)===v.m});
+ if(dup)throw new Error("This name and mobile are already in the list");
+ if(!t){t="name,designation,mobile,booth,village,core_committee,mandal\n";line=[v.n,v.d,v.m,v.b,v.v,v.c,v.l].map(q).join(",")}
+ else{var miss=["c","l"].filter(function(k){return L.K.indexOf(k)<0});
+  if(L.skip&&miss.length){/* old file without these columns: add them to the header and to every row */
+   var w=L.K.length,qr=function(x){return /[",\n\r]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x},nm={c:"core_committee",l:"mandal"},df={c:"False",l:""};
+   t=rows.map(function(r,i){r=r.slice();while(r.length<w)r.push("");miss.forEach(function(k,j){r.splice(w+j,0,i?df[k]:nm[k])});return r.map(qr).join(",")}).join("\n")+"\n";L=layout(parseCSV(t))}
+  line=L.K.map(function(k){return k?q(v[k]):""}).join(",")}
+ if(t.slice(-1)!=="\n")t+="\n";t+=line+"\n";
+ return t}
+var LOCAL=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+function putLocal(name,text){return fetch(name,{method:"PUT",body:text}).then(function(r){if(!r.ok)throw new Error("local server "+r.status+" - start the pages with server.py")})}
+function commit(v){if(!LOCAL)return ghCommit(v);return fetch("members.csv",{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){return putLocal("members.csv",addRow(t,v))})}
+function ghCommit(v,retried){return ghGet("members.csv").then(function(j){var t=addRow(j?b64dec(j.content):"",v);
+ var b={message:"Add member",content:b64enc(t),branch:cfg.branch||"main"};if(j)b.sha=j.sha;var h=hd();h["Content-Type"]="application/json";
+ return fetch(url("members.csv"),{method:"PUT",headers:h,body:JSON.stringify(b)}).then(function(r){
+  if((r.status===409||r.status===422)&&!retried)return ghCommit(v,true);
+  if(!r.ok)return r.text().then(function(x){var m="";try{m=JSON.parse(x).message}catch(e){}throw new Error("GitHub "+r.status+(m?": "+m:""))})})})}
+$("save").onclick=function(){var v={n:$("n").value.trim(),d:val("d"),b:$("b").value.trim(),v:val("v"),c:$("c").checked?"True":"False",l:$("mn").value},m=$("m").value.replace(/\D/g,"");
+ if(m.length===12&&m.slice(0,2)==="91")m=m.slice(2);if(m.length===11&&m[0]==="0")m=m.slice(1);v.m=m;
+ if(!v.n){msg("Enter the name.","no");return}if(!v.l){msg("Choose the mandal (1 to 4).","no");return}if(m&&m.length!==10){msg("Mobile must be 10 digits.","no");return}
+ if(!cfg&&!LOCAL){msg("Set up the GitHub settings below first.","no");$("gbox").open=true;return}
+ var btn=this;btn.disabled=true;msg("Saving...");
+ commit(v).then(function(){msg(v.n+" added to members.csv.","ok");$("n").value=$("m").value=$("dn").value=$("vn").value="";$("c").checked=false;lists([v]);$("n").focus()},
+  function(e){msg("Not saved ("+e.message+").","no")}).then(function(){btn.disabled=false})};
+function esc(x){return String(x).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function val(id){var e=$(id);return(e.value==="__new"?$(id+"n").value:e.value).trim()}
+var BV={};
+function uniq(o){return Object.keys(o).sort(function(a,b){return a.localeCompare(b,undefined,{numeric:true})})}
+function fillSel(id,o,sel){var e=$(id);e.innerHTML='<option value="">Select...</option>'+uniq(o).map(function(x){return'<option value="'+esc(x)+'">'+esc(x)+"</option>"}).join("")+'<option value="__new">+ Add new...</option>';
+ e.value=(sel==="__new"||o[sel])?sel:"";$(id+"n").hidden=e.value!=="__new"}
+function updBooths(){var v=$("v").value,o={};if(v&&v!=="__new"&&BV[v])o=BV[v];else Object.keys(BV).forEach(function(k){Object.keys(BV[k]).forEach(function(x){o[x]=1})});
+ $("bl").innerHTML=uniq(o).map(function(x){return'<option value="'+esc(x)+'">'}).join("")}
+function lists(extra){var selD=extra?"":$("d").value,selV=extra?extra[0].v:$("v").value;
+ readRepo("members.csv").catch(function(){return""}).then(function(t){var rows=t?parseCSV(t):[],L=layout(rows),D={},V={};BV={};
+  var add=function(d,v,b){if(d)D[d]=1;if(v)V[v]=1;BV[v]=BV[v]||{};if(b)BV[v][b]=1},c=function(r,k){return(r[L.K.indexOf(k)]||"").trim()};
+  if(t)rows.slice(L.skip).forEach(function(r){add(c(r,"d"),c(r,"v"),c(r,"b"))});
+  (extra||[]).forEach(function(e){add(e.d,e.v,e.b)});
+  fillSel("d",D,selD);fillSel("v",V,selV);updBooths()})}
+$("d").onchange=$("v").onchange=function(){$("dn").hidden=$("d").value!=="__new";$("vn").hidden=$("v").value!=="__new";updBooths()};
+$("gs").onclick=function(){var r=$("gr").value.trim().replace(/^https?:\/\/github\.com\//,"").replace(/\.git$/,"").replace(/\/+$/,""),t=$("gt").value.trim()||(cfg&&cfg.token)||"";
+ if(!/^[\w.-]+\/[\w.-]+$/.test(r)||!t){msg("Enter repo as owner/name and a token.","no");return}
+ cfg={repo:r,branch:$("gb").value.trim()||"main",dir:$("gd").value.trim(),token:t};localStorage.setItem("vb_gh",JSON.stringify(cfg));$("gt").value="";msg("Settings saved.","ok");lists()};
+try{cfg=JSON.parse(localStorage.getItem("vb_gh")||"null");if(cfg&&!(cfg.repo&&cfg.token))cfg=null}catch(e){cfg=null}
+if(cfg){$("gr").value=cfg.repo;$("gb").value=cfg.branch||"";$("gd").value=cfg.dir||""}else if(!LOCAL)$("gbox").open=true;
+if(LOCAL)$("gbox").style.display="none";
+lists();
+function readRepo(name){return readRepo0(name).catch(function(){return fetch(name,{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error(name+" "+r.status);return r.text()})})}
+</script></body></html>
