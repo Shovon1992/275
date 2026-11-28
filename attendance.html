@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meeting Attendance - BJYM Pandabeswar Mandal 4</title>
+<style>
+:root{--ink:#2b2118;--paper:#fffaf2;--card:#ffffff;--line:#f0d9b8;--green:#138808;--brick:#c2410c;--mute:#7a6a58;--onbtn:#ffffff}
+@media(prefers-color-scheme:dark){:root{--ink:#f5ecdd;--paper:#1b1710;--card:#262017;--line:#4a3d2a;--green:#6fd18a;--brick:#f59e5b;--mute:#b5a58f;--onbtn:#1b1710}}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 "Segoe UI",system-ui,sans-serif}
+[hidden]{display:none!important}
+.top{background:linear-gradient(90deg,#ff9933,#ff8a1f);color:#2a1500;border-bottom:5px solid #138808}.top .in{max-width:900px;margin:auto;padding:14px 20px;display:flex;gap:14px;align-items:center}
+.top img{height:54px;width:auto}.org{font:700 21px Georgia,serif;line-height:1.2}.sub{font-weight:600;margin-top:2px}
+main{max-width:900px;margin:auto;padding:16px 20px 110px}h1{margin:0;font:700 26px Georgia,serif}a{color:var(--green)}
+label{display:block;margin:12px 0 4px;font-weight:600}
+input,select,button{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+input[type=text],input[type=date],select{width:100%}
+button{cursor:pointer}button.g{background:var(--green);color:var(--onbtn);border-color:var(--green);font-weight:600}
+.row{display:grid;grid-template-columns:2fr 1fr;gap:10px}.bar{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:10px;margin:14px 0 8px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+#list{margin-top:8px}
+.mr{display:flex;gap:12px;align-items:center;margin:0 0 8px;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:10px;cursor:pointer;font-weight:400}
+.mr.on{border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}
+.mr input{width:24px;height:24px;min-height:0;padding:0;accent-color:#138808;flex:none}
+.mr b{font-weight:700}.mr small{color:var(--mute);font-size:14px}
+.pill{background:#ff9933;color:#2a1500;border-radius:99px;padding:1px 9px;font:600 12px "Segoe UI",system-ui,sans-serif;white-space:nowrap;vertical-align:middle}
+#info{color:var(--mute);margin:6px 0}
+.sb{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:2px solid var(--green);padding:10px 20px;z-index:10}
+.sb .in{max-width:900px;margin:auto;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.cnt{font-weight:700}.cnt b{font:700 24px Georgia,serif;color:var(--green)}
+#msg{font-weight:600}.ok{color:var(--green)}.no{color:var(--brick)}
+@media(max-width:640px){.row,.bar{grid-template-columns:1fr}.top .in{padding:10px 14px;gap:10px}.top img{height:42px}.org{font-size:17px}.sub{font-size:14px}main{padding:14px 14px 120px}h1{font-size:22px}input,select,button{min-height:44px}}
+</style></head><body>
+<header class="top"><div class="in"><img src="logo.png" alt="" onerror="this.style.display='none'"><div><div class="org">Bharatiya Janata Yuva Morcha</div><div class="sub">Pandabeswar Mandal 4</div></div></div></header>
+<main>
+<h1>Meeting Attendance</h1><p><a href="members.html">&larr; Back to member list</a></p>
+<div id="login" hidden><p><b>Admin only.</b> Please log in with the Admin button on the <a href="members.html">member page</a>, then open this page again.</p></div>
+<div id="app" hidden>
+<div class="row"><div><label for="title">Meeting title</label><input type="text" id="title" value="Mandal meeting" autocomplete="off"></div>
+<div><label for="dt">Date</label><input type="date" id="dt"></div></div>
+<label for="past">Edit a past meeting</label><select id="past"><option value="">Load past meeting...</option></select>
+<div class="bar"><input type="text" id="q" placeholder="Search name, designation, mobile, booth or village" autocomplete="off">
+<select id="booth"><option value="">All booths</option></select><select id="village"><option value="">All villages</option></select>
+<select id="mandal"><option value="">All mandals</option><option value="1">Mandal 1</option><option value="2">Mandal 2</option><option value="3">Mandal 3</option><option value="4">Mandal 4</option></select></div>
+<div class="tools"><button type="button" id="all">Mark shown present</button><button type="button" id="none">Clear shown</button></div>
+<div id="info">Loading members...</div>
+<div id="list"></div>
+</div>
+</main>
+<div class="sb" id="sb" hidden><div class="in"><div><span class="cnt"><b id="pc">0</b> present of <span id="tc">0</span></span><div id="msg"></div></div><button type="button" class="g" id="save">Save attendance</button></div></div>
+<script>
+var $=function(i){return document.getElementById(i)},cfg=null,M=[],F=[],P={},PAST={},H="date,title,name,mobile,booth,village";
+try{cfg=JSON.parse(localStorage.getItem("vb_gh")||"null");if(cfg&&!(cfg.repo&&cfg.token))cfg=null}catch(e){cfg=null}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function q(x){x=String(x==null?"":x);if(/^[=+\-@]/.test(x))x="'"+x;return /[",\n\r]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x}
+function qr(x){return /[",\n\r]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x}
+function last10(x){return(x||"").replace(/\D/g,"").slice(-10)}
+function mk(x){return x.n.toLowerCase()+"|"+last10(x.m)}
+function msg(t,c){$("msg").textContent=t;$("msg").className=c||""}
+function parseCSV(t){t=t.replace(/^\uFEFF/,"");var r=[],row=[],f="",k=false,i,c;for(i=0;i<t.length;i++){c=t[i];if(k){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else k=false}else f+=c}else if(c=='"')k=true;else if(c==","){row.push(f);f=""}else if(c=="\n"||c=="\r"){if(c=="\r"&&t[i+1]=="\n")i++;row.push(f);f="";if(row.some(function(x){return x.trim()}))r.push(row);row=[]}else f+=c}row.push(f);if(row.some(function(x){return x.trim()}))r.push(row);return r}
+function col(h,re){for(var i=0;i<h.length;i++)if(re.test(h[i])&&!/father|husband|पिता/.test(h[i]))return i;return -1}
+function rank(d){d=d.toLowerCase();if(/vice|\bvp\b|उपाध्यक्ष/.test(d))return 3;if(/president|अध्यक्ष/.test(d))return 1;if(/gen(eral)?\.?\s*sec|\bgs\b|महामंत्री|महासचिव/.test(d))return 2;return 4}
+function b64dec(b){var s=atob(b.replace(/\s/g,"")),u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return new TextDecoder().decode(u)}
+function b64enc(t){var u=new TextEncoder().encode(t),o="";for(var i=0;i<u.length;i+=8192)o+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(o)}
+function gurl(n){var d=(cfg.dir||"").replace(/^\/+|\/+$/g,"");return"https://api.github.com/repos/"+cfg.repo+"/contents/"+(d?d+"/":"")+n}
+function ghh(){return{Authorization:"Bearer "+cfg.token,Accept:"application/vnd.github+json"}}
+function readRepo0(name){if(cfg&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname))return fetch(gurl(name)+"?ref="+(cfg.branch||"main")+"&t="+Date.now(),{headers:ghh(),cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){return b64dec(j.content)});return fetch(name,{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.text()})}
+function readRepo(name){return readRepo0(name).catch(function(){return fetch(name,{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error(name+" "+r.status);return r.text()})})}
+
+function build(t){var r=parseCSV(t),h=r[0].map(function(x){return x.trim().toLowerCase()}),
+ n=col(h,/name|नाम/),m=col(h,/mobile|phone|contact|मोबाइल/),b=col(h,/booth|part|बूथ/),v=col(h,/village|gram|गांव|गाँव|area/),d=col(h,/designation|position|पद|^post$/),c=col(h,/core|committee|समिति/),l=col(h,/mandal|mondal|मंडल/);
+ if(n<0){n=0;m=1;b=2;v=3;d=4;c=5;l=6}else r.shift();
+ M=r.map(function(x){return{n:(x[n]||"").trim(),m:(x[m]||"").trim(),b:(x[b]||"").trim(),v:(x[v]||"").trim(),d:d<0?"":(x[d]||"").trim(),c:c>=0&&/^(true|yes|y|1)$/i.test((x[c]||"").trim()),l:l<0?"":((x[l]||"").match(/[1-4]/)||[""])[0]}}).filter(function(x){return x.n});
+ M.forEach(function(x,i){x.r=rank(x.d);x.i=i});M.sort(function(a,b){return(b.c?1:0)-(a.c?1:0)||a.r-b.r||a.i-b.i});
+ var o={};M.forEach(function(x){if(x.v)o[x.v]=1});
+ Object.keys(o).sort(function(a,b){return a.localeCompare(b,undefined,{numeric:true})}).forEach(function(v){var e=document.createElement("option");e.value=e.textContent=v;$("village").appendChild(e)});
+ $("tc").textContent=M.length;filter()}
+function refreshBooths(){var v=$("village").value,s=$("booth"),cur=s.value,o={};
+ M.forEach(function(x){if(x.b&&(!v||x.v===v))o[x.b]=1});var l=Object.keys(o).sort(function(a,b){return a.localeCompare(b,undefined,{numeric:true})});
+ if(l.indexOf(cur)<0)cur="";s.innerHTML='<option value="">All booths</option>'+l.map(function(b){return'<option value="'+esc(b)+'">'+esc(b)+"</option>"}).join("");s.value=cur}
+function filter(){refreshBooths();var s=$("q").value.toLowerCase().trim(),b=$("booth").value,v=$("village").value,ml=$("mandal").value;
+ F=M.filter(function(x){return(!ml||x.l===ml)&&(!b||x.b===b)&&(!v||x.v===v)&&(!s||(x.n+" "+x.d+" "+x.m+" "+x.b+" "+x.v).toLowerCase().indexOf(s)>=0)});render()}
+function count(){var c=0;M.forEach(function(x){if(P[mk(x)])c++});$("pc").textContent=c;$("info").textContent=F.length+" of "+M.length+" members shown"}
+function render(){$("list").innerHTML=F.map(function(x){var k=mk(x),on=!!P[k];
+ return'<label class="mr'+(on?" on":"")+'"><input type="checkbox" data-k="'+esc(k)+'"'+(on?" checked":"")+'><span><b>'+esc(x.n)+"</b>"+(x.c?' <span class="pill">Core Committee</span>':"")+"<br><small>"+[x.d,x.m,x.v,x.b?"Booth "+x.b:""].filter(Boolean).map(esc).join(" &middot; ")+"</small></span></label>"}).join("");count()}
+$("list").onchange=function(e){var c=e.target;if(!c.getAttribute||!c.getAttribute("data-k"))return;var k=c.getAttribute("data-k");if(c.checked)P[k]=1;else delete P[k];c.closest(".mr").classList.toggle("on",c.checked);count()};
+$("all").onclick=function(){F.forEach(function(x){P[mk(x)]=1});render()};
+$("none").onclick=function(){F.forEach(function(x){delete P[mk(x)]});render()};
+$("q").oninput=$("booth").onchange=$("village").onchange=$("mandal").onchange=filter;
+
+/* past meetings */
+function loadPast(t){PAST={};var rows=parseCSV(t||"");rows.forEach(function(r,i){var d=(r[0]||"").trim(),ti=(r[1]||"").trim();if(!d||(i===0&&d.toLowerCase()==="date"))return;
+ var k=d+"|"+ti.toLowerCase(),o=PAST[k]||(PAST[k]={d:d,t:ti,s:{},n:0});o.s[(r[2]||"").trim().toLowerCase()+"|"+last10(r[3])]=1;o.n++});
+ var s=$("past");s.innerHTML='<option value="">Load past meeting...</option>'+Object.keys(PAST).sort(function(a,b){return PAST[b].d.localeCompare(PAST[a].d)}).map(function(k){var o=PAST[k];return'<option value="'+esc(k)+'">'+esc(o.d+" - "+o.t+" ("+o.n+" present)")+"</option>"}).join("")}
+$("past").onchange=function(){var o=PAST[this.value];if(!o)return;$("title").value=o.t;$("dt").value=o.d;P={};Object.keys(o.s).forEach(function(k){P[k]=1});msg("");render()};
+
+/* save: one commit that replaces this meeting's rows */
+function commit(fn,retried){return fetch(gurl("attendance.csv")+"?ref="+(cfg.branch||"main")+"&t="+Date.now(),{headers:ghh(),cache:"no-store"}).then(function(r){if(r.status===404)return null;if(!r.ok)throw new Error("GitHub "+r.status);return r.json()}).then(function(j){
+ var b={message:"Save attendance",content:b64enc(fn(j?b64dec(j.content):"")),branch:cfg.branch||"main"};if(j)b.sha=j.sha;var h=ghh();h["Content-Type"]="application/json";
+ return fetch(gurl("attendance.csv"),{method:"PUT",headers:h,body:JSON.stringify(b)}).then(function(r){
+  if((r.status===409||r.status===422)&&!retried)return commit(fn,true);
+  if(!r.ok)return r.text().then(function(x){var m="";try{m=JSON.parse(x).message}catch(e){}throw new Error("GitHub "+r.status+(m?": "+m:""))})})})}
+$("save").onclick=function(){var d=$("dt").value,ti=$("title").value.trim();
+ if(!d||!ti){alert("Enter the meeting title and date.");return}
+ var pres=M.filter(function(x){return P[mk(x)]});if(!pres.length){alert("Tick at least one member.");return}
+ var key=d+"|"+ti.toLowerCase(),btn=this;btn.disabled=true;msg("Saving...");
+ commit(function(t){var rows=t?parseCSV(t):[];
+  var keep=rows.filter(function(r,i){return!(i===0&&(r[0]||"").trim().toLowerCase()==="date")&&((r[0]||"").trim()+"|"+(r[1]||"").trim().toLowerCase())!==key});
+  return[H].concat(keep.map(function(r){return r.map(qr).join(",")}),pres.map(function(x){return[d,ti,x.n,x.m,x.b,x.v].map(q).join(",")})).join("\n")+"\n"})
+ .then(function(){msg(ti+" saved: "+pres.length+" present.","ok");return readRepo("attendance.csv").catch(function(){return""}).then(loadPast)},
+  function(e){msg("Not saved ("+e.message+").","no")}).then(function(){btn.disabled=false})};
+
+/* start */
+if(!cfg){$("login").hidden=false}else{
+ $("app").hidden=false;$("sb").hidden=false;
+ $("dt").value=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
+ readRepo("members.csv").then(build).catch(function(e){$("info").textContent="Could not load members.csv"+(e&&e.message?" ("+e.message+")":"")+"."});
+ readRepo("attendance.csv").catch(function(){return""}).then(loadPast)}
+</script></body></html>
