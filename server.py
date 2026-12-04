@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Local server for the BJYM Pandabeswar Mandal 4 pages.
 
-Serves this folder (members.html, complaint.html, add-member.html, members.csv)
+Serves this folder (index.html, complaint.html, add-member.html, members.csv)
 and lets the pages save members.csv and complaints.csv in the same folder.
 
 Run:   python3 server.py [port]
-Open:  http://localhost:8000/members.html     (opens automatically)
+Open:  http://localhost:8000/index.html     (opens automatically)
 Stop:  Ctrl+C
 """
 import http.server
@@ -54,7 +54,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    url = f"http://localhost:{PORT}/members.html"
+    url = f"http://localhost:{PORT}/index.html"
     print("Serving", ROOT)
     print("Open   ", url)
     print("Press Ctrl+C to stop.")
